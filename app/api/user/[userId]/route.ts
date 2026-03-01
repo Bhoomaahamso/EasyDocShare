@@ -1,4 +1,4 @@
-import db from "@/lib/utils";
+import db from "@/lib/db";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(
@@ -8,7 +8,6 @@ export async function GET(
 ) {
   try {
     if (!params.userId) {
-      console.log("not found");
       return NextResponse.json({ error: "User not found." }, { status: 404 });
     }
 
@@ -24,11 +23,9 @@ export async function GET(
         },
       },
     });
-    console.log("form", form);
 
     return NextResponse.json({ form });
   } catch (error) {
-    console.log("USER_GET", error);
     return NextResponse.json(
       { error: "Internal Server Error" },
       { status: 500 }

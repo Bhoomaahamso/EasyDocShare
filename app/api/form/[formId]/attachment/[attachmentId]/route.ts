@@ -1,4 +1,4 @@
-import db from "@/lib/utils";
+import db from "@/lib/db";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function DELETE(
@@ -19,20 +19,18 @@ export async function DELETE(
         },
       },
     });
-    console.log("form", params.formId, params.attachmentId, form);
     if (!form) {
-      return;
+      return NextResponse.json({ error: "Document not found" }, { status: 404 });
     }
 
-    const file = form?.fields.flatMap((field) =>
+    const file = form.fields.flatMap((field) =>
       field.attachments.filter(
         (attachment) => attachment.key === params.attachmentId
       )
     );
-    console.log("qaz", file);
 
     if (file.length === 0) {
-      return;
+      return NextResponse.json({ error: "Attachment not found" }, { status: 404 });
     }
 
     const del = await db.attachment.deleteMany({
@@ -40,10 +38,8 @@ export async function DELETE(
         key: params.attachmentId,
       },
     });
-    console.log("del", del);
     return NextResponse.json(del);
   } catch (error) {
-    console.log("ATTACHMENT_ID_DELETE", error);
     return NextResponse.json(
       { error: "Internal Server Error" },
       { status: 500 }

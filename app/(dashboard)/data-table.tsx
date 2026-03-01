@@ -23,12 +23,12 @@ import {
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-interface DataTableProps<TData, TValue> {
+interface DataTableProps<TData extends { id: string }, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
 }
 
-export function DataTable<TData, TValue>({
+export function DataTable<TData extends { id: string }, TValue>({
   columns,
   data,
 }: DataTableProps<TData, TValue>) {
@@ -46,13 +46,6 @@ export function DataTable<TData, TValue>({
       columnFilters,
     },
   });
-
-  console.log(
-    "page",
-    table.getRowModel().rows.length,
-    table.getCanNextPage(),
-    table.getCanPreviousPage()
-  );
 
   return (
     <div>
