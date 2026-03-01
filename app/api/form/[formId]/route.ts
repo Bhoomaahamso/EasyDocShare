@@ -1,4 +1,4 @@
-import db from "@/lib/utils";
+import db from "@/lib/db";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(
@@ -22,7 +22,6 @@ export async function GET(
 
     return NextResponse.json({ ...form });
   } catch (error) {
-    console.log("FORM_ID_GET", error);
     return NextResponse.json(
       { error: "Internal Server Error" },
       { status: 500 }
@@ -33,9 +32,8 @@ export async function GET(
 export async function PATCH(req: NextRequest, res: NextResponse) {
   try {
     const data = await req.json();
-    console.log("attach", data);
 
-    const files = data.files.map((item) => ({
+    const files = data.files.map((item: any) => ({
       name: item.name,
       size: item.size,
       key: item.key,
@@ -48,11 +46,8 @@ export async function PATCH(req: NextRequest, res: NextResponse) {
       data: files,
     });
 
-    console.log("makes attachments", a);
-
-    return NextResponse.json({ req });
+    return NextResponse.json({ success: true, count: a.count });
   } catch (error) {
-    console.log("FORM_ID_POST", error);
     return NextResponse.json(
       { error: "Internal Server Error" },
       { status: 500 }

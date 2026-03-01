@@ -1,5 +1,5 @@
 import { sendMail } from "@/email/sendMail";
-import db from "@/lib/utils";
+import db from "@/lib/db";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function PATCH(
@@ -21,13 +21,12 @@ export async function PATCH(
         },
       },
     });
-    console.log("form", data, params.formId, params.fieldId, form);
     if (!form) {
-      return;
+      return NextResponse.json({ error: "Document not found" }, { status: 404 });
     }
 
-    data.forEach(async (element) => {
-      const val = await db.field.update({
+    await Promise.all(data.map(async (element: { id: string; comment: string }) => {
+      await db.field.update({
         where: {
           id: element.id,
         },
@@ -35,27 +34,25 @@ export async function PATCH(
           comment: element.comment,
         },
       });
-      console.log('db call', val)
+    }));
+
+    await sendMail({
+      from: `system@demomailtrap.com`,
+      to: form.to,
+      subject: form.title,
+      category: 'formChanges',
+      data: {
+        title: form.title,
+        name: form.recipientName,
+        rname: form.userName,
+        email: form.from,
+        formPage: `${process.env.NEXT_PUBLIC_APP_URL}/form?f=${form.id}`,
+        code: form.code
+      },
     });
 
-    sendMail({
-        from: `system@demomailtrap.com`,
-        to: form.to,
-        subject: form.title,
-        category: 'formChanges',
-        data: {
-          title: form.title,
-          name: form.recipientName,
-          rname: form.userName,
-          email: form.from,
-          formPage: `http://localhost:3000/form?f=${form.id}`,
-          code: form.code
-        },
-      });
-
-    return NextResponse.json({ m: data.comment });
+    return NextResponse.json({ success: true });
   } catch (error) {
-    console.log("COMMENT_PATCH", error);
     return NextResponse.json(
       { error: "Internal Server Error" },
       { status: 500 }

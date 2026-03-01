@@ -36,13 +36,12 @@ export function DataTable2<TData, TValue>({
   columns,
   data,
   selected = 0,
-  comments = undefined,
+  comments = [],
   setSelected = undefined,
   setComment = undefined,
 }: DataTableProps<TData, TValue>) {
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
 
-  console.log(1, data);
   const table = useReactTable({
     data: data,
     columns,
@@ -61,13 +60,6 @@ export function DataTable2<TData, TValue>({
     },
   });
 
-  console.log(
-    "page",
-    table.getRowModel().rows.length,
-    table.getCanNextPage(),
-    table.getCanPreviousPage()
-  );
-
   return (
     <div>
       <div className="rounded-md border">
@@ -78,13 +70,12 @@ export function DataTable2<TData, TValue>({
                 <TableRow
                   key={row.id}
                   onClick={() => {
-                    console.log("rowid", row.id, i);
-                    setComment?.(comments[row.id]);
+                    setComment?.(comments[parseInt(row.id)]);
                     setSelected?.(row.id);
                   }}
                   className={`${
-                    selected === parseInt(row.id) && "bg-[#f2f2f5] "
-                  } hover:bg-[#f2f2f5] cursor-pointer`}
+                    selected === parseInt(row.id) && "bg-surface-muted "
+                  } hover:bg-surface-muted cursor-pointer`}
                   data-state={row.getIsSelected() && "selected"}
                 >
                   {row.getVisibleCells().map((cell) => (

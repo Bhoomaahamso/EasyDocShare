@@ -1,13 +1,19 @@
 import nodemailer from "nodemailer";
 import templates from "./email";
 
-export async function sendMail({ from, to, subject, category, data }) {
+export async function sendMail({ from, to, subject, category, data }: {
+  from: string;
+  to: string;
+  subject: string;
+  category: string;
+  data: Record<string, any>;
+}) {
   const mailData = {
     from,
     to,
     subject,
-    text: `Text???`,
-    html: templates[category](data),
+    text: subject,
+    html: (templates as Record<string, (data: any) => string>)[category](data),
     category,
   };
 
@@ -20,13 +26,13 @@ export async function sendMail({ from, to, subject, category, data }) {
     },
   });
 
-  transport.sendMail(mailData, (error, info) => {
-    if (error) {
-      console.log(error);
-      return;
-    }
-    console.log(`Message sent: ${info}`);
+  return new Promise((resolve, reject) => {
+    transport.sendMail(mailData, (error, info) => {
+      if (error) {
+        reject(error);
+        return;
+      }
+      resolve(info);
+    });
   });
-
-  return Response.json({ msg: "ok" });
 }

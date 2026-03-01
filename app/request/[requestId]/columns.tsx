@@ -71,24 +71,6 @@ export const columns: ColumnDef<TableData>[] = [
       );
     },
   },
-  // {
-  //   id: "actions",
-  //   accessorKey: "delete",
-  //   header: "DELETE",
-  //   cell: ({ row }) => {
-  //     return (
-  //       row.original.index === "" && (
-  //         <div className="text-center">
-  //           <Button variant="ghost" onClick={() => {
-  //             console.log('DELETED', row.original)
-  //           }} className="h-8 w-8 p-0">
-  //             <CircleX className="h-5 w-5" />
-  //           </Button>
-  //         </div>
-  //       )
-  //     );
-  //   },
-  // },
 ];
 export const popup: ColumnDef<Popup>[] = [
   { accessorKey: "item", header: "" },
